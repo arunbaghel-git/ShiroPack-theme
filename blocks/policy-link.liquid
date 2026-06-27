@@ -1,0 +1,71 @@
+{% style %}
+  .footer-utilities__policy-links{
+    display:flex;
+    gap:25px;
+    .policy-list-trigger{
+        text-decoration:underline;
+    }
+    @media(max-width:767px){
+        gap:15px;
+    }
+  }
+{% endstyle %}
+<div class="footer-utilities__policy-links" {{ block.shopify_attributes }}>
+  {% if block.settings.privacy_link != blank %}
+    <a href="{{ block.settings.privacy_link }}" class="policy-list-trigger">
+      {{ block.settings.privacy_title | escape }}
+    </a>
+  {% endif %}
+
+  {% if block.settings.terms_link != blank %}
+    <a href="{{ block.settings.terms_link }}" class="policy-list-trigger">
+      {{ block.settings.terms_title | escape }}
+    </a>
+  {% endif %}
+
+  {% if block.settings.cookies_link != blank %}
+    <a href="{{ block.settings.cookies_link }}" class="policy-list-trigger">
+      {{ block.settings.cookies_title | escape }}
+    </a>
+  {% endif %}
+</div>
+{% schema %}
+{
+  "name": "t:names.policy_link_list",
+  "settings": [
+    {
+      "type": "text",
+      "id": "privacy_title",
+      "label": "Privacy title",
+      "default": "Privacy Policy"
+    },
+    {
+      "type": "url",
+      "id": "privacy_link",
+      "label": "Privacy link"
+    },
+    {
+      "type": "text",
+      "id": "terms_title",
+      "label": "Terms title",
+      "default": "Terms of Service"
+    },
+    {
+      "type": "url",
+      "id": "terms_link",
+      "label": "Terms link"
+    },
+    {
+      "type": "text",
+      "id": "cookies_title",
+      "label": "Cookies title",
+      "default": "Cookies Settings"
+    },
+    {
+      "type": "url",
+      "id": "cookies_link",
+      "label": "Cookies link"
+    }
+  ]
+}
+{% endschema %}

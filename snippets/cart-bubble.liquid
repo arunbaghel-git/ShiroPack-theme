@@ -1,0 +1,44 @@
+{%- doc -%}
+  @param [limit] - {number}
+  @param [live_region] - {boolean}
+
+  The maximum number of items in the cart to display. If the number of items in the cart is greater than this limit, the
+  count will be displayed as "99+".
+{%- enddoc -%}
+<div
+  ref="cartBubble"
+  class="cart-bubble{% if cart == empty %} visually-hidden{% endif %}"
+  {% assign item_count = cart.item_count %}
+  {% if item_count <= 99 %}
+    data-maintain-ratio
+  {% endif %}
+>
+  <span class="cart-bubble__background"></span>
+  <span
+    ref="cartBubbleText"
+    id="cart-bubble-text"
+    class="cart-bubble__text"
+    {% if live_region %}
+      role="status"
+    {% endif %}
+  >
+    <span class="visually-hidden">
+      {{- 'accessibility.cart_count' | t -}}
+      : {{ cart.item_count }}
+    </span>
+    <span
+      class="cart-bubble__text-count 
+    {% if cart.item_count >= 100000 %} cart-6-digit
+    {% elsif cart.item_count >= 10000 %} cart-5-digit
+    {% elsif cart.item_count >= 1000 %} cart-4-digit
+    {% endif %}{% if cart == empty %} hidden{% endif %}"
+      ref="cartBubbleCount"
+      aria-hidden="true"
+      data-testid="cart-bubble"
+    >
+      {% comment %} {%- if limit == blank or cart.item_count < limit %} {% endcomment %}
+        {{- cart.item_count -}}
+      {% comment %} {%- endif -%} {% endcomment %}
+    </span>
+  </span>
+</div>

@@ -1,0 +1,54 @@
+{% liquid
+  assign scheme = section.settings.color_scheme
+%}
+
+{% if collection %}
+<section class="section section--{{ section.settings.section_width }} color-{{ scheme }}">
+  <div class="section-heading-wrapper">
+
+    {% if collection.title != blank %}
+      <h2 class="section-heading">
+        {{ collection.title }}
+      </h2>
+    {% endif %}
+
+    {% if collection.description != blank %}
+      <div class="section-subheading">
+        {{ collection.description }}
+      </div>
+    {% endif %}
+
+  </div>
+</section>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Collection Heading",
+  "tag": "section",
+  "class": "section-space",
+  "settings": [
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Width",
+      "options": [
+        { "value": "page-width", "label": "Page width" },
+        { "value": "full-width", "label": "Full width" }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection Heading & Description"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,270 @@
+{% style %}
+.media-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--columns, 4), 1fr);
+  .media-item {
+    text-align: center;
+    .media-title {
+      margin-top: 12px;
+      font-size: var(--base-font-size);
+      font-weight: 500;
+      color: #000;
+    }
+    .media-grid--case-uppercase .media-title {
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .media-grid--case-none .media-title {
+      text-transform: none;
+    }
+  }
+}
+@media(min-width:767px){
+  .media-grid.media-grid--full{
+    row-gap:19px !important;
+  }
+}
+.section-heading {
+  font-size: var(--heading-large);
+  font-weight: 600;
+  margin-bottom: 48px;
+}
+
+@media (max-width: 912px) {
+  section.section:has(.media-grid--padded) {
+  padding-top: 40px !important;
+  padding-bottom: 40px !important;
+}
+  .media-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .section-heading {
+    margin-bottom: 30px;
+  }
+}
+
+@media (max-width: 767px) {
+  .media-grid {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 10px !important;
+    row-gap: 12px !important;
+  }
+
+}
+
+{% endstyle %}
+{% liquid
+  assign scheme = section.settings.color_scheme
+%}
+<div class="section-background color-{{ section.settings.color_scheme }}"></div>
+<section class="section section--{{ section.settings.section_width }} 
+    color-{{ section.settings.color_scheme }}"     style="
+    --pt: {{ section.settings.padding_top }}px;
+    --pb: {{ section.settings.padding_bottom }}px;
+    padding-top: var(--pt);
+    padding-bottom: var(--pb);
+  ">
+  <div class="section-text align-{{ section.settings.text_alignment }}">
+  {% if section.settings.heading != blank %}
+    <h2 class="section-heading">
+      {{ section.settings.heading }}
+    </h2>
+  {% endif %}
+
+  {% if section.settings.subheading != blank %}
+    <p class="section-subheading">
+      {{ section.settings.subheading }}
+    </p>
+  {% endif %}
+</div>
+
+  <div
+    class="
+      media-grid
+      media-grid--{{ section.settings.image_style }}
+      media-grid--case-{{ section.settings.case }}
+    "
+    style="
+      gap: {{ section.settings.gap }}px;
+      --columns: {{ section.settings.columns }};
+    "
+  >
+    {% for block in section.blocks %}
+      {% if block.settings.link != blank %}
+        <a href="{{ block.settings.link }}" class="media-item" {{ block.shopify_attributes }}>
+      {% else %}
+        <div class="media-item" {{ block.shopify_attributes }}>
+      {% endif %}
+
+          {% if block.settings.image %}
+            <div class="media-image">
+              <img
+                src="{{ block.settings.image | image_url: width: 2000 }}"
+                alt="{{ block.settings.title | escape }}"
+                loading="lazy"
+              >
+            </div>
+          {% endif %}
+
+          {% if block.settings.title != blank %}
+            <div class="media-title">
+              {{ block.settings.title }}
+            </div>
+          {% endif %}
+
+      {% if block.settings.link != blank %}
+        </a>
+      {% else %}
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Media Grid",
+  "tag": "section",
+  "class": "section-space",
+  "settings": [
+      {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Shop Stock Products"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "A leading manufacturer in flexible packaging, Established for over 40 Years, we're trusted by the biggest consumer brands!"
+    },
+        {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Heading alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    }
+    ,
+    {
+      "type": "select",
+      "id": "image_style",
+      "label": "Image style",
+      "options": [
+        { "value": "padded", "label": "Padded image" },
+        { "value": "full", "label": "Full image" }
+      ],
+      "default": "padded"
+    },
+    
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "Columns (desktop)",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "Grid gap",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "select",
+      "id": "case",
+      "label": "t:settings.case",
+      "options": [
+        {
+          "value": "none",
+          "label": "t:options.default"
+        },
+        {
+          "value": "uppercase",
+          "label": "t:options.uppercase"
+        }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Width",
+      "options": [
+        { "value": "page-width", "label": "Page width" },
+        { "value": "full-width", "label": "Full width" }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+      {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top",
+      "min": 0,
+      "max": 160,
+      "step": 2,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom",
+      "min": 0,
+      "max": 160,
+      "step": 2,
+      "unit": "px",
+      "default": 60
+    }
+
+
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Item",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 12,
+  "presets": [
+    {
+      "name": "Media Grid"
+    }
+  ]
+}
+{% endschema %}

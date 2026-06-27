@@ -1,0 +1,272 @@
+{% style %}
+  /* collection menu filter */
+/* ===== Base ===== */
+.filter-heading{
+  display: flex;
+  align-items: flex-start;
+  gap:7px;
+  svg{
+    width:40px;
+  }
+}
+.collection-header-menu {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.collection-header-menu > li
+{
+    background: #fbbc04;
+    border-radius:8px;
+}
+.collection-header-menu > li > a {
+  display: flex;
+  align-items: center;
+  justify-content:space-between;
+  padding: 9px 10px 9px 16px;
+  text-decoration: none;
+   color:var(--primary-color);
+  font-weight:600;
+}
+
+.menu-caret svg {
+  transition: transform 0.25s ease;
+  width: 18px;
+  height: 18px;
+  transform: rotate(270deg);
+}
+.has-dropdown.is-open {
+  overflow: hidden;
+}
+.has-dropdown.is-open > a{
+border-top-right-radius: 8px;
+border-top-left-radius: 8px;
+}
+/* Rotate caret */
+.has-dropdown.is-open > a .menu-caret svg {
+  transform: rotate(360deg);
+  width:18px;
+  height:18px;
+}
+
+.child-menu {
+  height: 0;
+  overflow: hidden;
+  transition: height 0.3s ease;
+  padding: 0;
+  background:#fff;
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+  padding-left:16px;
+  padding-right:16px;
+}
+.child-menu li:first-child{
+  padding-top:18px;
+}
+.child-menu li:last-child {
+  padding-bottom: 18px;
+}
+
+
+.has-dropdown.is-open > .child-menu {
+  height: auto;
+  border: 1px solid #fbbc04;
+   border-bottom-right-radius: 8px;
+  border-bottom-left-radius: 8px;
+  border-top: 0;
+}
+
+.child-menu a {
+  display: block;
+  color:var(--primary-color);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  .svg-wrapper{
+    border: 1px solid black;
+    border-radius: 50%;
+  }
+}
+
+/* ===== Desktop ===== */
+.collection-header-desktop {
+  min-width: 363px;
+  margin-right: 32px;
+  padding: 8px 15px 75px;
+  grid-column:1;
+  background: var(--bg-primary-color);
+  color:#fff;
+  height: fit-content;
+}
+
+.collection-header-mobile {
+  display: none;
+}
+
+/* ===== Mobile Toggle ===== */
+.collection-mobile-toggle {
+  display: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  margin-bottom:20px;
+}
+
+/* ===== Mobile ===== */
+@media (max-width: 989px) {
+  .collection-header-desktop {
+    display: none;
+
+  }
+
+  .collection-mobile-toggle {
+    display: block;
+    grid-column: 1 / 4;
+    padding: 0px;
+    width:fit-content;
+    svg{
+      width:24px;
+    }
+  }
+
+  .collection-header-mobile {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    z-index: 999;
+  }
+
+  .collection-header-mobile.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .mobile-drawer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 85%;
+    max-width: 400px;
+    height: 100%;
+    background: #fff;
+    padding: 20px 10px;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    overflow-y: auto;
+  }
+
+  .collection-header-mobile.is-open .mobile-drawer {
+    transform: translateX(0);
+    background-color:var(--bg-primary-color);
+  }
+
+  .mobile-drawer-close {
+    background: none;
+    border: none;
+    font-size: 20px;
+    margin-bottom: 20px;
+    cursor: pointer;
+    color:#fff;
+  
+  }
+}
+@media (max-width: 767px) {
+
+  .collection-mobile-toggle {
+  margin: 0 16px 15px;
+  width:24px;
+  }
+} 
+{% endstyle %}
+{% assign menu = linklists['collection-sidebar'] %}
+
+{% if menu.links != blank %}
+
+<!-- ===== Desktop Sidebar ===== -->
+<div class="collection-header-desktop ">
+  <div class="filter-heading"><span>{{- 'icon-menu-toggle.svg' | inline_asset_content -}}</span>
+<h4 style="
+    margin-bottom: 35px;margin-top:12px">CATEGORIES</h4></div>
+  
+  <ul class="collection-header-menu">
+    {% for link in menu.links %}
+      
+         <li class="
+          {% if link.links != blank %}has-dropdown{% endif %}
+          {% if forloop.first and link.links != blank %}is-open{% endif %}
+          ">
+        <a href="{{ link.url }}">
+          <span class="menu-title">{{ link.title }}</span>
+
+          {% if link.links != blank %}
+            <span class="menu-caret">
+              {{- 'icon-caret.svg' | inline_asset_content -}}
+            </span>
+          {% endif %}
+        </a>
+
+        {% if link.links != blank %}
+          <ul class="child-menu list-unstyled">
+            {% for child in link.links %}
+              <li><a href="{{ child.url }}"><span class="svg-wrapper">
+          {{- 'icon-arrow.svg' | inline_asset_content -}}
+        </span>{{ child.title }}</a></li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+</div>
+
+<!-- ===== Mobile Toggle Button ===== -->
+<button class="collection-mobile-toggle " aria-label="Open filters">
+  {{- 'icon-menu-mobile.svg' | inline_asset_content -}}
+</button>
+
+<!-- ===== Mobile Drawer ===== -->
+<div class="collection-header-mobile">
+  <div class="mobile-drawer">
+    <button class="mobile-drawer-close" aria-label="Close filters">✕</button>
+
+    <ul class="collection-header-menu">
+      {% for link in menu.links %}
+          <li class="
+            {% if link.links != blank %}has-dropdown{% endif %}
+            {% if forloop.first and link.links != blank %}is-open{% endif %}
+          ">
+          <a href="{{ link.url }}">
+            <span class="menu-title">{{ link.title }}</span>
+
+            {% if link.links != blank %}
+              <span class="menu-caret">
+                {{- 'icon-caret.svg' | inline_asset_content -}}
+              </span>
+            {% endif %}
+          </a>
+
+          {% if link.links != blank %}
+            <ul class="child-menu list-unstyled">
+              {% for child in link.links %}
+                <li><a href="{{ child.url }}"><span class="svg-wrapper">
+          {{- 'icon-arrow.svg' | inline_asset_content -}}
+        </span>{{ child.title }}</a></li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+{% endif %}

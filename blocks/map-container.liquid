@@ -1,0 +1,108 @@
+<div class="map-container">
+  <iframe src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d56083.77032903737!2d77.474721!3d28.532636!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390cebde16e2bb29%3A0xe95e2721a2a5d114!2sPackman%20industries%20%7C%20Pouch%20Dealers%20and%20Manufacturers!5e0!3m2!1sen!2sus!4v1769685303647!5m2!1sen!2sus" width="auto" height="350" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+  <div class="table-1">
+    <table width="100%">
+      <tbody>
+        <tr>
+          <td style="text-align: center;" colspan="2"><strong>SHIROPACK INDUSTRIES</strong></td>
+        </tr>
+        {% if block.settings.address != blank %}
+        <tr>
+          <td colspan="2" style="background: #f9f9f9;">{{block.settings.address}}</td>
+        </tr>
+        {%  endif %}
+        {% if block.settings.person != blank %}
+        <tr>
+          <td>Contact Person</td>
+          <td>{{block.settings.person}}</td>
+        </tr>
+        {% endif %}
+        {%  if block.settings.email != blank %}
+        <tr style="background: #f9f9f9;">
+          <td>E-mail</td>
+          <td>
+            <a href="mailto:{{ block.settings.email }}" class="hidden--desktop">
+            {{ block.settings.email }}
+            </a>
+             <a 
+              class="hidden--mobile"
+              target="_blank"
+              href="mailto:{{ block.settings.email }}"
+              onclick="window.location.href='https://mail.google.com/mail/?view=cm&to={{ block.settings.email }}'; return false;"
+            >
+              {{ block.settings.email }}
+            </a> 
+           </td>
+        </tr>
+        {% endif %}
+        {% if block.settings.phone != blank %}
+        <tr>
+          <td style="display: flex; align-items: center; gap: 8px;"><span class="svg-wrapper">{{- 'icon-phone.svg' | inline_asset_content -}} </span> or <span class="svg-wrapper">{{- 'icon-whatsapp.svg' | inline_asset_content -}} </span></td>
+          <td> <a href="tel:{{ block.settings.phone }}">{{ block.settings.phone }}</a></td>
+        </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% style %}
+
+  .map-container{
+    width: 50%;
+    max-width: 600px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+     .table-1{
+      table{
+        border-collapse: collapse;
+      tr{
+        td{  
+          border:1px solid #dcdcdc;
+          padding:14px;
+        }
+      }
+      }
+    }
+    @media(max-width:767px){
+        width: 100%;
+    }
+  }
+
+{% endstyle %}
+
+
+{% schema %}
+{
+  "name": "t:names.map_container",
+  "tag": null,
+  "settings": [
+    {
+    "type": "text",
+    "id": "address",
+    "label": "Address"
+    },
+     {
+    "type": "text",
+    "id": "person",
+    "label": "Contact Person"
+    },
+    {
+    "type": "text",
+    "id": "email",
+    "label": "Email"
+        },
+    {
+    "type": "text",
+    "id": "phone",
+    "label": "Phone"
+    }
+  ],
+    "presets": [
+    {
+      "name": "t:names.map_container",
+    }
+  ]
+}
+{% endschema %}

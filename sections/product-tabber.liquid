@@ -1,0 +1,233 @@
+{% style %}
+  
+.tabs-header {
+  display: flex;
+  gap: 10px;
+}
+.tabs-content{
+  background:#f4f4f4;
+}
+.tab-btn {
+  cursor: pointer;
+  text-transform: uppercase;
+  padding: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #FBBC04;
+  font-size:var(--base-font-size);
+}
+
+.tab-btn.active {
+  background: var(--bg-primary-color);
+  color:#fff;
+}
+
+.tab-icon {
+  display: none;
+  transition: transform 0.3s ease;
+}
+
+.tab-panel {
+  height: 0;
+  overflow: hidden;
+ font-size:var(--base-font-size);
+}
+
+
+/* MOBILE */
+@media (max-width: 749px) {
+  .tabs-header {
+    flex-direction: column;
+    border-bottom: none;
+    gap:0px;
+  }
+
+  .tab-icon {
+    display: inline-flex;
+  }
+
+  .tab-btn.active .tab-icon {
+    transform: rotate(180deg);
+  }
+  
+  .tab-btn:not(:last-child) {
+    margin-bottom: 10px;
+  }
+ .tabs-header > .tab-btn:last-of-type {
+  margin-bottom: 0 !important;
+}
+.tabs-header > .tab-btn.active:last-of-type {
+  margin-bottom: 10px !important;
+}
+  .tab-panel {
+    transition: height 0.35s ease;
+  }
+  .tab-panel.active{
+    margin-bottom:10px;
+  }
+}
+
+/* DESKTOP */
+@media (min-width: 750px) {
+  .tab-panel.active {
+    padding:20px 16px;
+    min-height:200px;
+  }
+}
+{% endstyle %}
+<div class="product-tabs">
+  <ul class="tabs-header list-unstyled">
+    {% if product.description != blank %}
+    <li class="tab-btn active" data-tab="desc">
+      Description
+      <span class="tab-icon">
+        {{ 'icon-caret.svg' | inline_asset_content }}
+      </span>
+    </li>
+    {% endif %}
+
+    {% if product.metafields.custom.specification != blank %}
+    <li class="tab-btn" data-tab="spec">
+      Specification
+      <span class="tab-icon">
+        {{ 'icon-caret.svg' | inline_asset_content }}
+      </span>
+    </li>
+    {% endif %}
+
+    {% if section.settings.delivery != blank %}
+    <li class="tab-btn" data-tab="delivery">
+      Delivery
+      <span class="tab-icon">
+        {{ 'icon-caret.svg' | inline_asset_content }}
+      </span>
+    </li>
+    {% endif %}
+  </ul>
+
+  <div class="tabs-content">
+    {% if product.description != blank %}
+    <div class="tab-panel active" id="desc">
+      {{ product.description }}
+    </div>
+    {% endif %}
+
+    {% if product.metafields.custom.specification != blank %}
+    <div class="tab-panel" id="spec">
+      {{ product.metafields.custom.specification | metafield_tag }}
+    </div>
+    {% endif %}
+
+    {% if section.settings.delivery != blank %}
+    <div class="tab-panel" id="delivery">
+      {{ section.settings.delivery }}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% javascript %} 
+//  FIX INITIAL MOBILE LAYOUT ISSUE
+window.addEventListener('load', () => {
+  if (window.innerWidth <= 749) {
+    const activePanel = document.querySelector('.tab-panel.active');
+    if (activePanel) {
+      activePanel.style.height = activePanel.scrollHeight + 'px';
+    }
+  }
+});
+
+ document.addEventListener('DOMContentLoaded', () => {
+
+  const tabs = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.tab-panel');
+  const contentWrapper = document.querySelector('.tabs-content');
+
+  const isMobile = () => window.innerWidth < 750;
+
+  function closePanel(tab, panel) {
+    tab.classList.remove('active');
+    panel.classList.remove('active');
+    panel.style.height = panel.scrollHeight + 'px';
+    requestAnimationFrame(() => {
+      panel.style.height = '0px';
+    });
+  }
+
+  function openPanel(tab, panel) {
+    tab.classList.add('active');
+    panel.classList.add('active');
+
+    if (isMobile()) {
+      // 🔑 place panel just after its tab
+      tab.insertAdjacentElement('afterend', panel);
+      panel.style.height = panel.scrollHeight + 'px';
+    } else {
+      // desktop → keep panels together
+      contentWrapper.appendChild(panel);
+      panel.style.height = 'auto';
+    }
+  }
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+
+      const panel = document.getElementById(tab.dataset.tab);
+      const isOpen = tab.classList.contains('active');
+
+      if (isMobile()) {
+        if (isOpen) {
+          closePanel(tab, panel);
+        } else {
+          openPanel(tab, panel);
+        }
+      } else {
+        // desktop → single active tab
+        tabs.forEach(t => t.classList.remove('active'));
+        panels.forEach(p => {
+          p.classList.remove('active');
+          p.style.height = '0px';
+          contentWrapper.appendChild(p);
+        });
+
+        openPanel(tab, panel);
+      }
+    });
+  });
+
+  // Initial open
+  if (tabs.length && panels.length) {
+    openPanel(tabs[0], panels[0]);
+  }
+
+  // Handle resize safely
+  window.addEventListener('resize', () => {
+    panels.forEach(panel => {
+      if (!isMobile()) {
+        contentWrapper.appendChild(panel);
+        panel.style.height = panel.classList.contains('active') ? 'auto' : '0px';
+      }
+    });
+  });
+
+});
+
+{% endjavascript %}
+{% schema %}
+{
+ "class": "section section--page-width section-space",
+  "name": "Product Tabber",
+  "settings": [
+    {
+    "type": "richtext",
+    "id":"delivery",
+    "label": "Delivery"
+}
+  ],
+  "presets": [
+    {
+      "name": "Product Tabber"
+    }
+  ]
+}
+{% endschema %}

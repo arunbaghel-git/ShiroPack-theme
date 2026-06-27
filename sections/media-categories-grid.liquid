@@ -1,0 +1,231 @@
+{% liquid
+  assign scheme = section.settings.color_scheme
+%}
+
+<section class="section section--{{ section.settings.section_width }} color-{{ scheme }}">
+  <div class="top-categories ">
+
+    <!-- LEFT CONTENT -->
+    <div class="top-categories__content">
+  {% if section.settings.heading_image != blank %}
+  <div class="top-categories__heading">
+    <img
+      src="{{ section.settings.heading_image | image_url: width: 1200 }}"
+      alt="{{ section.settings.heading_image.alt | escape }}"
+      loading="lazy"
+      class="img"
+    >
+  </div>
+{% endif %}
+
+
+      {% if section.settings.text != blank %}
+        <div class="top-categories__text">
+          {{ section.settings.text }}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- RIGHT GRID -->
+    <div><h2 class="top-category-heading">Top Categories</h2>
+    <div
+      class="media-grid-categoy"
+      style="
+        gap: {{ section.settings.gap }}px;
+        --columns: {{ section.settings.columns }};
+      "
+    >
+      {% for block in section.blocks %}
+        {% if block.settings.link != blank %}
+          <a href="{{ block.settings.link }}" class="media-item" {{ block.shopify_attributes }}>
+        {% else %}
+          <div class="media-item" {{ block.shopify_attributes }}>
+        {% endif %}
+
+          {% if block.settings.image %}
+            <div class="media-image">
+              <img
+                src="{{ block.settings.image | image_url: width: 600 }}"
+                alt="{{ block.settings.title | escape }}"
+                width="306"
+                height="306"
+                loading="lazy"
+              >
+            </div>
+          {% endif %}
+        {% if block.settings.link != blank %}
+          </a>
+        {% else %}
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div></div>
+
+  </div>
+</section>
+{% style %}
+.top-category-heading{
+  font-size:24px;
+  font-weight:500;
+  color:#fff;
+  background-color:var(--bg-primary-color);
+  min-height: 64px;
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  margin:0 -8px 40px;
+
+
+}
+.top-categories {
+  display: grid;
+  grid-template-columns: 331px 1fr;
+  gap: 56px;
+  align-items: start;
+}
+
+/*LEFT CONTENT*/
+   .top-categories__content{
+    display: flex;
+    flex-direction: column;
+    margin-top: 149px;
+    margin-left: 15px;
+    letter-spacing: .4px;
+  }
+.top-categories__heading {
+  margin-bottom: 18px;
+      width: 144px;
+}
+
+.top-categories__text {
+    font-size: var(--heading-small);
+    line-height: 1.4;
+    color: #000;
+    letter-spacing: .2px;
+  display: flex;
+    flex-direction: column;
+    gap: 30px;
+    p{
+      margin:0px;
+    }
+}
+
+.media-grid-categoy {
+  display: grid;
+  grid-template-columns: repeat(var(--columns, 4), 1fr);
+}
+
+@media (max-width: 912px) {
+  .top-categories {
+    grid-template-columns: 1fr;
+    gap:40px;
+    .top-categories__content{
+    margin:0px;
+    .top-categories__text{
+      gap:10px;
+    }
+  }
+  }
+  .top-category-heading{
+    margin:0 0px 40px;
+}
+
+  .media-grid-categoy {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+.top-categories {
+    gap:30px;
+  }
+  .media-grid-categoy {
+    grid-template-columns:1fr 1fr;
+  }
+  .top-category-heading{
+    margin:0 0px 30px;
+    min-height:50px;
+}
+.top-categories__text {
+  font-size:18px;
+}}
+{% endstyle %}
+{% schema %}
+{
+  "name": "Media Categories Grid",
+  "tag": "section",
+  "class": "section-space",
+  "settings": [
+    {
+  "type": "image_picker",
+  "id": "heading_image",
+  "label": "Heading image"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Left description",
+      "default": "<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>"
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "Grid columns (desktop)",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "Grid gap",
+      "min": 8,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Width",
+      "options": [
+        { "value": "page-width", "label": "Page width" },
+        { "value": "full-width", "label": "Full width" }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Category",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image (square)"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 12,
+  "presets": [
+    {
+      "name": "Top Categories"
+    }
+  ]
+}
+{% endschema %}
